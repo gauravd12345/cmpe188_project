@@ -1,74 +1,98 @@
 # Comparative Analysis of Vision-Language-Action Architectures
-## Pi0 (Flow Matching) vs. Pi0-FAST (Autoregressive Tokenization) for Language-Conditioned Robotic Manipulation
 
-## Team Information
-- **Team Members:** Kartik Reddy Katam, Gaurav Dharmadhikari
-- **Emails:** kartikreddy.katam@gmail.com, gaurav.dharrmadhikari@sjsu.edu
-- **SJSU IDs:** 015765542, 017038177
-- **Project Option:** Option 2 - ML Model Training
+**Pi0 (Flow Matching) vs. Pi0-FAST (Autoregressive Tokenization) for Language-Conditioned Robotic Manipulation**
+
+CMPE 188 — Machine Learning, San José State University
+
+## Team Members
+
+| Name | SJSU ID | Email |
+|------|---------|-------|
+| Kartik Reddy Katam | 015765542 | kartikreddy.katam@gmail.com |
+| Gaurav Dharmadhikari | 017038177 | gaurav.dharrmadhikari@sjsu.edu |
 
 ## Problem Statement
-This project compares two state-of-the-art Vision-Language-Action (VLA) architectures on the exact same robotic manipulation tasks:
-- **Pi0:** flow matching action trajectory generation
-- **Pi0-FAST:** autoregressive discrete tokenization for action chunks
 
-Both models share similar vision and language backbones but differ in action generation strategy.  
-Our core research question is:
+Vision-Language-Action (VLA) models are the emerging architecture for general-purpose robotic manipulation. Two leading approaches share the same vision-language backbone (PaliGemma: SigLIP + Gemma 2B) but diverge fundamentally in how they generate robot actions:
 
-How do these architectural differences affect:
-- manipulation success rate
-- trajectory quality
-- inference speed
-- generalization to out-of-distribution tasks
+- **Pi0**: Uses **flow matching** — iteratively denoises continuous action trajectories via a learned velocity field and a separate 300M-parameter action expert.
+- **Pi0-FAST**: Uses **autoregressive tokenization** — discretizes continuous actions into token sequences via a learned FAST tokenizer, then predicts them autoregressively with the same LLM backbone (no separate expert).
 
-## Dataset / Data Source
-We will use the **LIBERO benchmark** (Liu et al., NeurIPS 2023), a standardized suite for language-conditioned manipulation with a Franka Emika Panda 7-DOF robot arm.
+**Research question**: How do these architectural differences in action generation affect manipulation performance, trajectory quality, inference speed, and generalization to out-of-distribution tasks?
 
-LIBERO includes approximately **130 tasks** across 4 suites:
-1. **LIBERO-Spatial** - same objects, varied arrangements
-2. **LIBERO-Object** - different objects, similar arrangements
-3. **LIBERO-Goal** - same setup, different language goals
-4. **LIBERO-Long** - multi-step long-horizon tasks
+## Dataset
 
-Each task provides 50 human tele-operated demonstrations.  
-Total data is approximately **6.5k demonstrations** with:
-- 2 RGB camera views
-- 7D proprioceptive robot state
-- 7D continuous action labels
-- natural-language task instructions
+**LIBERO** (Lynch et al., NeurIPS 2023) — a standardized evaluation suite for language-conditioned manipulation on a simulated Franka Emika Panda 7-DOF arm.
 
-## Planned Model / System Approach
-1. Train/evaluate Pi0 and Pi0-FAST under matched conditions using LIBERO.
-2. Keep training/evaluation setup consistent to isolate architecture effects.
-3. Measure performance by task completion, action smoothness, trajectory quality, and runtime.
-4. Analyze failure modes by task suite and scenario complexity.
-5. (Stretch) Fine-tune/evaluate on DROID-style real-world data for transfer and robustness.
+| Suite | Tasks | Tests |
+|-------|-------|-------|
+| LIBERO-Spatial | 10 | Spatial reasoning (same objects, varied arrangements) |
+| LIBERO-Object | 10 | Object generalization (different objects, similar arrangements) |
+| LIBERO-Goal | 10 | Goal understanding (same scene, different language instructions) |
+| LIBERO-Long | 10 | Multi-step long-horizon composition |
+
+- **~6,500 demonstrations** total (50 per task, teleoperated at 20 Hz)
+- **Per-sample features**: 2 RGB cameras (256×256), 8-dim proprioception, 7-dim continuous actions, natural language task instructions
+
+**Stretch goal**: Fine-tune on DROID (real-world data, ~76k demos) for out-of-distribution generalization analysis.
+
+## Planned Model/System Approach
+
+1. **Framework**: Physical Intelligence's [openpi](https://github.com/Physical-Intelligence/openpi) (JAX) — canonical implementation with official pretrained weights
+2. **Training**: LoRA fine-tuning of both Pi0 and Pi0-FAST base checkpoints on all 4 LIBERO suites
+3. **Evaluation**: Side-by-side comparison on task success rate, trajectory quality, inference latency, and failure mode classification
+4. **Hardware**: NVIDIA RTX 4090 (24GB) for LoRA training, RTX 3070 for development/evaluation
+5. **Stretch**: DROID fine-tuning (cloud A100) + OOD generalization testing
 
 ## Current Implementation Progress
-- Repository initialized with project scaffolding and baseline code
-- Initial simulation and control pipeline prepared in `src/` and `scripts/`
-- Proposal finalized with dataset and evaluation scope
-- Next active milestone: integrate LIBERO data pipeline and baseline training/evaluation scripts for Pi0 vs Pi0-FAST
 
-## Final Demo Plan
-The final demo will provide a side-by-side interface where both models execute identical language instructions on the simulated robot arm (parallel execution if compute permits, otherwise sequential).  
-The interface will display:
-- live camera observations
-- generated action trajectories
-- task completion outcome and timing metrics
+- [x] Project proposal finalized
+- [x] Repository created with project structure
+- [x] Environment setup scripts (openpi + LIBERO)
+- [x] Training and evaluation launcher scripts
+- [x] Smoke test for pipeline validation
+- [ ] LIBERO data downloaded and norm stats computed
+- [ ] Pi0 LoRA fine-tuning on LIBERO
+- [ ] Pi0-FAST LoRA fine-tuning on LIBERO
+- [ ] Evaluation and comparison analysis
+- [ ] DROID fine-tuning (stretch)
+- [ ] Final report/blog post
 
-We will also report quantitative results across all LIBERO suites and include failure-mode analysis. If resources allow, we will additionally test generalization after fine-tuning with DROID-style data.
+## Repository Structure
 
-## Project Structure
-- `src/` - core model, simulation, and evaluation code
-- `scripts/` - runnable training/evaluation/demo entry points
-- `data/` - dataset metadata, configs, and processed outputs
-- `docs/` - experiment notes, reports, and references
+```
+├── configs/           # Hardware-specific environment configs
+├── scripts/           # Setup, training, evaluation, validation
+├── src/vla_compare/   # Project-specific code (patches, analysis utils)
+├── analysis/          # Notebooks and visualization scripts
+├── results/           # Experiment outputs (metrics, logs)
+├── report/            # Blog/write-up drafts
+└── project-proposal.txt
+```
 
-## References / Open Source Code
-- Physical Intelligence, "pi0: A Vision-Language-Action Flow Model for General Robot Control," arXiv:2410.24164, 2024. Code: [https://github.com/Physical-Intelligence/openpi](https://github.com/Physical-Intelligence/openpi)
-- Pertsch et al., "FAST: Efficient Action Tokenization for Vision-Language-Action Models," arXiv:2501.09747, 2025.
-- Physical Intelligence, "pi0.5: A Vision-Language-Action Model with Open-World Generalization," arXiv:2504.16054, 2025.
-- Liu et al., "LIBERO: Benchmarking Knowledge Transfer for Lifelong Robot Learning," NeurIPS 2023. Code: [https://github.com/Lifelong-Robot-Learning/LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO)
-- Kim et al., "OpenVLA: An Open-Source Vision-Language-Action Model," arXiv:2406.09246, 2024.
-- Hugging Face LeRobot, PyTorch port of Pi0/Pi0-FAST: [https://huggingface.co/blog/pi0](https://huggingface.co/blog/pi0)
+## Quick Start
+
+```bash
+# 1. Setup environment (clones openpi, installs deps, downloads data)
+./scripts/setup.sh
+
+# 2. Verify installation
+./scripts/smoke_test.sh
+
+# 3. Train (on 4090 only — requires 24GB VRAM)
+./scripts/train.sh pi0       # Pi0 LoRA on LIBERO
+./scripts/train.sh pi0_fast  # Pi0-FAST LoRA on LIBERO
+
+# 4. Evaluate
+./scripts/eval.sh pi0        # Evaluate Pi0 checkpoint
+./scripts/eval.sh pi0_fast   # Evaluate Pi0-FAST checkpoint
+```
+
+## References
+
+1. Physical Intelligence, "π0: A Vision-Language-Action Flow Model for General Robot Control," arXiv:2410.24164, 2024.
+2. Pertsch et al., "FAST: Efficient Action Tokenization for Vision-Language-Action Models," arXiv:2501.09747, 2025.
+3. Physical Intelligence, "π0.5: A Vision-Language-Action Model with Open-World Generalization," arXiv:2504.16054, 2025.
+4. Liu et al., "LIBERO: Benchmarking Knowledge Transfer for Lifelong Robot Learning," NeurIPS 2023.
+5. Kim et al., "OpenVLA: An Open-Source Vision-Language-Action Model," arXiv:2406.09246, 2024.
+6. HuggingFace LeRobot, PyTorch port of Pi0/Pi0-FAST: huggingface.co/blog/pi0

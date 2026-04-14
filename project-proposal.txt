@@ -1,0 +1,33 @@
+﻿Comparative Analysis of Vision-Language-Action Architectures
+Pi0 (Flow Matching) vs. Pi0-FAST (Autoregressive Tokenization)
+for Language-Conditioned Robotic Manipulation
+
+
+Team Members: Kartik Reddy Katam, Gaurav Dharmadhikari
+
+
+	Emails: kartikreddy.katam@gmail.com, gaurav.dharrmadhikari@sjsu.edu
+	SJSU IDs: 015765542, 017038177
+	Project Option: Option 2 – ML Model Training
+	
+
+Proposed Application Area
+        For this project we want to compare two state of the art VLA (Vision-Language-Action) models, to evaluate their learning performance on the exact same task. Using the Pi0 and Pi0-FAST models we can compare a flow matching action trajectory generation architecture to Pi0-FAST’s autoregressive, discrete tokenization for action chunks. Both models share the same vision and language backbone but have fundamentally different architecture for their robot action generation models. 
+Our research question boils down to: how do these architectural differences in action generation affect manipulation performance, trajectory quality, inference speed, and generalization to out of distribution tasks? 
+Identified Dataset and Features
+        We will use the LIBERA benchmark (Lynch et al.), a standardized evaluation suite for language based manipulation built for a Franka Emika Panda 7-DOF robot arm in kitchen or tabletop settings. LIBERO provides about 130 tasks across 4 suites of increasing difficulty: 
+        1. LIBERO-Spatial - Same objects, varied arrangements.
+        2. LIBERO-Object - Different objects, similar arrangements. 
+        3. LIBERO-Goal - Same setup, different language for the tasks. 
+        4. LIBERO-Long -  Multi-step long-horizon tasks
+Each task has 50 human tele-operated demonstrations for training. Per-sample features have 2 RGB cameras, 7 dimensional proprioceptive state, 7 dimensional continuous action labels, and NLP task instructions. This is about 6.5k demonstrations. 
+Final Demo
+The final demo will be a side-by-side evaluation interface where both models will execute identical tasks on the simulated robot arm in real time. Users will tupe NLP commands for specific actions and both models will begin implementing it. (in parallel if we have the compute to run, sequentially otherwise). The interface displays the live camera feeds for both models and the trajectory visualizations for their respective action models. We will also present quantified results on each of the LIBERO tasks suites with failure mode analysis to classify where respective models break down. If time and bandwidth allows, we want to fine-tune them on DROID data (real-world vs the simulated LIBERO) and see how the models perform in generalization capabilities by asking them to do out of distribution tasks and judging their accuracy of task completion 
+________________
+References / Open Source Code
+1. Physical Intelligence, “π0: A Vision-Language-Action Flow Model for General Robot Control,” arXiv:2410.24164, 2024. Code: github.com/Physical-Intelligence/openpi
+2. Pertsch et al., “FAST: Efficient Action Tokenization for Vision-Language-Action Models,” arXiv:2501.09747, 2025.
+3. Physical Intelligence, “π0.5: A Vision-Language-Action Model with Open-World Generalization,” arXiv:2504.16054, 2025.
+4. Liu et al., “LIBERO: Benchmarking Knowledge Transfer for Lifelong Robot Learning,” NeurIPS 2023. Code: github.com/Lifelong-Robot-Learning/LIBERO
+5. Kim et al., “OpenVLA: An Open-Source Vision-Language-Action Model,” arXiv:2406.09246, 2024. (Baseline comparison)
+6. HuggingFace LeRobot, PyTorch port of Pi0/Pi0-FAST: huggingface.co/blog/pi0
